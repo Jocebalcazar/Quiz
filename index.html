@@ -371,4 +371,35 @@ function renderQuiz(){
     return;
   }
   const item = quizOrder[quizIdx];
-  document.getElementB
+  document.getElementById('qNum').textContent = quizIdx+1;
+  document.getElementById('quizWord').textContent = item.tr;
+
+  let pool = currentSet().filter(d=>d.es!==item.es);
+  pool = pool.sort(()=>Math.random()-0.5).slice(0,3);
+  let opts = [...pool, item].sort(()=>Math.random()-0.5);
+
+  const optEl = document.getElementById('quizOptions');
+  optEl.innerHTML = '';
+  opts.forEach(o=>{
+    const d = document.createElement('div');
+    d.className = 'opt';
+    d.textContent = o.es;
+    d.onclick = ()=>{
+      const correct = o.es === item.es;
+      d.classList.add(correct ? 'correct' : 'wrong');
+      if(correct) score++;
+      else {
+        [...optEl.children].forEach(c=>{ if(c.textContent===item.es) c.classList.add('correct'); });
+      }
+      document.getElementById('qScore').textContent = score;
+      [...optEl.children].forEach(c=> c.onclick=null);
+      setTimeout(()=>{ quizIdx++; renderQuiz(); }, 700);
+    };
+    optEl.appendChild(d);
+  });
+}
+
+loadProgress();
+</script>
+</body>
+</html>
